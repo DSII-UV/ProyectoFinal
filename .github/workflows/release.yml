@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Backend - pruebas y build
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Backend - version.json
+        working-directory: backend
+        run: |
+          jq -n --arg v "${GITHUB_REF_NAME#v}" --arg c "$GITHUB_SHA" --arg b "$GITHUB_RUN_NUMBER" \
+            '{version: $v, commit: $c, build: $b}' > version.json
+
+      - name: Frontend - pruebas y build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test -- --watch=false --browsers=ChromeHeadless
+          npm run build
+
+      - name: Empaquetar y calcular huellas
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          (cd backend && zip -r "../hotel-bahia-backend-$V.zip" dist package.json package-lock.json version.json)
+          (cd frontend/dist && zip -r "../../hotel-bahia-frontend-$V.zip" .)
+          sha256sum hotel-bahia-*.zip > SHA256SUMS.txt
+
+      - name: Publicar el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" hotel-bahia-*.zip SHA256SUMS.txt \
+            --title "Hotel Bahía $GITHUB_REF_NAME" --generate-notes
