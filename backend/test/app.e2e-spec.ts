@@ -1,3 +1,17 @@
+jest.mock('@nestjs/jwt', () => {
+  class JwtService {}
+  class JwtModule {
+    static registerAsync() {
+      return {
+        module: JwtModule,
+        providers: [{ provide: JwtService, useValue: {} }],
+        exports: [JwtService],
+      };
+    }
+  }
+  return { JwtService, JwtModule };
+});
+
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
