@@ -1,6 +1,44 @@
 <header class="encabezado">
-  <h1>Hotel Bahía</h1>
+  <a routerLink="/catalogo" class="marca">
+    <span class="marca-ola" aria-hidden="true">≈</span>
+    <h1>Hotel Bahía</h1>
+  </a>
+
+  <nav aria-label="Navegación principal">
+    <a routerLink="/catalogo" routerLinkActive="activo">Habitaciones</a>
+    @if (auth.autenticado()) {
+      <a routerLink="/reservas" routerLinkActive="activo">Reservas</a>
+    }
+    @if (auth.tieneRol('RECEPCIONISTA', 'ADMINISTRADOR')) {
+      <a routerLink="/recepcion" routerLinkActive="activo">Recepción</a>
+    }
+    @if (auth.tieneRol('ADMINISTRADOR')) {
+      <a routerLink="/admin" routerLinkActive="activo">Administración</a>
+    }
+  </nav>
+
+  <div class="usuario">
+    @if (auth.sesion(); as sesion) {
+      <span class="saludo"
+        >Hola, <strong>{{ sesion.nombre }}</strong></span
+      >
+      <button type="button" class="boton boton-secundario" (click)="salir()">Salir</button>
+    } @else {
+      <a routerLink="/login" class="boton">Iniciar sesión</a>
+    }
+  </div>
 </header>
+
 <main>
   <router-outlet />
 </main>
+
+<footer class="pie">
+  <span>Hotel Bahía · Desarrollo de Software II</span>
+  <span class="versiones" data-testid="versiones">
+    Frontend v{{ versionFront().version }} ({{ commitCorto(versionFront().commit) }}) · API v{{
+      versionApi().version
+    }}
+    ({{ commitCorto(versionApi().commit) }})
+  </span>
+</footer>
