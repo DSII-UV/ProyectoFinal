@@ -30,6 +30,8 @@ services:
       DB_PASSWORD: hotel
       DB_NAME: hotel_bahia
       CORS_ORIGIN: http://localhost:4200
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el .env de la raíz}
+      SEED_PASSWORD: ${SEED_PASSWORD:?Define SEED_PASSWORD en el .env de la raíz}
     depends_on:
       db:
         condition: service_healthy
