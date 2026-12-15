@@ -7,7 +7,13 @@ import { CatalogoModule } from './catalogo/catalogo.module';
 import { InventoryModule } from './inventory/inventory.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, HealthModule, CatalogoModule, InventoryModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    HealthModule,
+    CatalogoModule,
+    InventoryModule,
+  ],
   controllers: [VersionController],
 })
 export class AppModule {}
