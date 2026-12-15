@@ -1,0 +1,107 @@
+name: Rollback
+
+# Vuelve a desplegar una versión anterior que ya está en GHCR.
+# Actions → Rollback → Run workflow → escribe la etiqueta de la imagen:
+#   0.2.0          (una versión publicada con un tag v*)
+#   sha-79c72e1    (cualquier commit que pasó por main)
+#
+# Funciona porque las migraciones solo agregan (tablas, columnas con valor por
+# defecto): la versión anterior de la API sigue funcionando con el esquema nuevo.
+on:
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: 'Imagen a desplegar (ej. 0.2.0 o sha-79c72e1)'
+        required: true
+        type: string
+      frontend:
+        description: 'Revertir también el frontend'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+env:
+  API_IMAGE: ghcr.io/dsii-uv/hotel-bahia-api
+  WEB_IMAGE: ghcr.io/dsii-uv/hotel-bahia-web
+
+jobs:
+  rollback:
+    name: Rollback a ${{ inputs.etiqueta }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar etiqueta
+        env:
+          ETIQUETA: ${{ inputs.etiqueta }}
+        run: |
+          if [[ "$ETIQUETA" == "latest" || ! "$ETIQUETA" =~ ^([0-9]+\.[0-9]+\.[0-9]+|sha-[0-9a-f]{7})$ ]]; then
+            echo "::error::Etiqueta inválida: usa 0.2.0 o sha-xxxxxxx (nunca latest)"
+            exit 1
+          fi
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comprobar que la imagen existe y leer su commit
+        id: imagen
+        env:
+          ETIQUETA: ${{ inputs.etiqueta }}
+          FRONTEND: ${{ inputs.frontend }}
+        run: |
+          docker pull -q "$API_IMAGE:$ETIQUETA"
+          COMMIT=$(docker inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$API_IMAGE:$ETIQUETA")
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "La imagen $ETIQUETA corresponde al commit $COMMIT"
+          if [[ "$FRONTEND" == "true" ]]; then
+            docker manifest inspect "$WEB_IMAGE:$ETIQUETA" > /dev/null
+          fi
+
+      - name: Desplegar la versión anterior en Render
+        env:
+          API_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          ETIQUETA: ${{ inputs.etiqueta }}
+          FRONTEND: ${{ inputs.frontend }}
+        run: |
+          curl -fsS -X POST -G --data-urlencode "imgURL=$API_IMAGE:$ETIQUETA" "$API_HOOK" > /dev/null
+          echo "API → $API_IMAGE:$ETIQUETA"
+          if [[ "$FRONTEND" == "true" && -n "$WEB_HOOK" ]]; then
+            curl -fsS -X POST -G --data-urlencode "imgURL=$WEB_IMAGE:$ETIQUETA" "$WEB_HOOK" > /dev/null
+            echo "Frontend → $WEB_IMAGE:$ETIQUETA"
+          fi
+
+      - name: Smoke test
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_URL: ${{ vars.WEB_URL }}
+          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          COMMIT: ${{ steps.imagen.outputs.commit }}
+          FRONTEND: ${{ inputs.frontend }}
+        run: |
+          WEB=""
+          if [[ "$FRONTEND" == "true" && -n "$WEB_HOOK" ]]; then WEB="$WEB_URL"; fi
+          scripts/smoke-test.sh "$API_URL" "$COMMIT" "$WEB"
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Rollback"
+            echo "- Imagen: \`${{ inputs.etiqueta }}\` (commit \`${{ steps.imagen.outputs.commit }}\`)"
+            echo "- Lanzado por: @${{ github.actor }}"
+          } >> "$GITHUB_STEP_SUMMARY"
