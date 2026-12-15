@@ -26,12 +26,26 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/en-construccion').then((m) => m.EnConstruccion),
   },
   {
-    // RF-02 Calendario y RF-06 Recepción (Persona 3)
+    // RF-02 Calendario y disponibilidad (Persona 3). RF-06 agregará más hijas.
     path: 'recepcion',
     title: 'Recepción · Hotel Bahía',
     canActivate: [rolGuard('RECEPCIONISTA', 'ADMINISTRADOR')],
-    data: { titulo: 'Recepción', rf: 'RF-02 · RF-06' },
-    loadComponent: () => import('./shared/en-construccion').then((m) => m.EnConstruccion),
+    loadComponent: () => import('./recepcion/recepcion').then((m) => m.Recepcion),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'calendario' },
+      {
+        path: 'calendario',
+        title: 'Calendario · Recepción · Hotel Bahía',
+        loadComponent: () =>
+          import('./recepcion/calendario-ocupacion').then((m) => m.CalendarioOcupacion),
+      },
+      {
+        path: 'disponibles',
+        title: 'Habitaciones libres · Recepción · Hotel Bahía',
+        loadComponent: () =>
+          import('./recepcion/habitaciones-libres').then((m) => m.HabitacionesLibres),
+      },
+    ],
   },
   {
     // RF-04, RF-05 y RF-07 (Persona 2)
