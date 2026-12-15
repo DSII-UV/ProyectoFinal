@@ -77,6 +77,23 @@ describe('CatalogoService (RF-01)', () => {
     expect(suite.subtotal).toBe(3 * 380000);
   });
 
+  it('con fechas descuenta las habitaciones con reservas que se cruzan', async () => {
+    await service.listar({
+      huespedes: 2,
+      llegada: '2026-12-20',
+      salida: '2026-12-23',
+    });
+    expect(sql()).toContain('NOT EXISTS');
+    expect(sql()).toContain('re.check_in < $3');
+    expect(sql()).toContain('re.check_out > $2');
+    expect(params()).toEqual([2, '2026-12-20', '2026-12-23']);
+  });
+
+  it('sin fechas no mira las reservas', async () => {
+    await service.listar({ huespedes: 2 });
+    expect(sql()).not.toContain('reservations');
+  });
+
   it('acepta amenidades o imágenes nulas', async () => {
     query.mockResolvedValue({
       rows: [{ ...SUITE, amenities: null, images: null }],
