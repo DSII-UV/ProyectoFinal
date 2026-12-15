@@ -5,6 +5,7 @@ import { VersionController } from './version/version.controller';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { ReservasModule } from './reservas/reservas.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { InventoryModule } from './inventory/inventory.module';
     HealthModule,
     CatalogoModule,
     InventoryModule,
+    ReservasModule,
   ],
   controllers: [VersionController],
 })
