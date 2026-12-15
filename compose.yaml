@@ -37,9 +37,14 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://localhost:${API_PORT:-3000}
+        VERSION: dev
+        COMMIT: local
     ports:
-      - "4200:80"
+      - "4200:8080"
     depends_on:
       - backend
 

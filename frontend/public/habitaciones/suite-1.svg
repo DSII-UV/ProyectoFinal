@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Suite familiar con sala, cama grande y ventana al mar">
+<defs>
+<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c58f"/><stop offset="1" stop-color="#f4e1c8"/></linearGradient>
+<linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a8c"/><stop offset="1" stop-color="#2b5e66"/></linearGradient>
+</defs><rect width="800" height="600" fill="#efe6d8"/><rect y="432.0" width="800" height="168.00000000000003" fill="#c9a77f"/>
+<rect y="432.0" width="800" height="6" fill="#00000014"/><rect x="60" y="60" width="260" height="200" rx="10" fill="#fff8ee"/>
+<rect x="72" y="72" width="236" height="176" rx="6" fill="url(#cielo)"/>
+<circle cx="247.2" cy="136.0" r="20.0" fill="#ffd9a0"/>
+<rect x="72" y="176.0" width="236" height="72.0" fill="url(#mar)"/>
+<path d="M80 200.0q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#ffffff88" stroke-width="3" fill="none"/>
+<line x1="190.0" y1="72" x2="190.0" y2="248" stroke="#fff8ee" stroke-width="8"/><rect x="380" y="220" width="320" height="110" rx="14" fill="#7a5233"/>
+<rect x="370" y="330" width="340" height="70" rx="12" fill="#fffaf2"/>
+<rect x="370" y="360" width="340" height="55" rx="10" fill="#3d5a45"/>
+<rect x="395" y="305" width="135.0" height="35" rx="14" fill="#fff"/>
+<rect x="550.0" y="305" width="135.0" height="35" rx="14" fill="#fff"/>
+<rect x="374" y="415" width="12" height="25" fill="#5a3a22"/><rect x="694" y="415" width="12" height="25" fill="#5a3a22"/><rect x="60" y="330" width="230" height="90" rx="20" fill="#c45c26"/><rect x="60" y="300" width="230" height="50" rx="18" fill="#d9774a"/><rect x="45" y="330" width="30" height="100" rx="12" fill="#a44a1c"/><rect x="275" y="330" width="30" height="100" rx="12" fill="#a44a1c"/><rect x="318" y="382" width="44" height="50" rx="6" fill="#c45c26"/>
+<path d="M340 382 q-40 -60 -10 -120 M340 382 q35 -50 15 -110 M340 382 q-5 -70 0 -140" stroke="#3d5a45" stroke-width="10" fill="none" stroke-linecap="round"/></svg>
