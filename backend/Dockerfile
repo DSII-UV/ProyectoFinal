@@ -19,6 +19,7 @@ ARG COMMIT=local
 
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/migrations ./migrations
 COPY --chown=node:node package*.json ./
 RUN printf '{"version":"%s","commit":"%s"}\n' "$VERSION" "$COMMIT" > version.json \
     && chown node:node version.json
