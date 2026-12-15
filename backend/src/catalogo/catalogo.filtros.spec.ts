@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { noches, parseFiltros } from './catalogo.filtros';
+import { hoyColombia, noches, parseFiltros } from './catalogo.filtros';
 
 describe('parseFiltros (RF-01)', () => {
   const HOY = '2026-12-14';
@@ -114,5 +114,20 @@ describe('noches', () => {
     expect(noches('2026-12-20', '2026-12-23')).toBe(3);
     expect(noches('2026-12-30', '2027-01-02')).toBe(3);
     expect(noches('2028-02-28', '2028-03-01')).toBe(2); // año bisiesto
+  });
+});
+
+describe('hoyColombia', () => {
+  it('a las 8 p. m. de Colombia sigue siendo el mismo día (aunque en UTC ya es mañana)', () => {
+    // 2026-12-15T01:00Z = 14 de diciembre, 8:00 p. m. en Colombia
+    expect(hoyColombia(new Date('2026-12-15T01:00:00Z'))).toBe('2026-12-14');
+  });
+
+  it('a medianoche de Colombia ya cambia de día', () => {
+    expect(hoyColombia(new Date('2026-12-15T05:00:00Z'))).toBe('2026-12-15');
+  });
+
+  it('sin argumento usa la hora actual', () => {
+    expect(hoyColombia()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
