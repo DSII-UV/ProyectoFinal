@@ -1,0 +1,138 @@
+.portada h2 {
+  margin: 0.25rem 0 1.5rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.validacion {
+  grid-column: 1 / -1;
+}
+
+.estado {
+  color: var(--texto-suave);
+}
+
+.resultados {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.habitacion {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+@media (max-width: 720px) {
+  .habitacion {
+    grid-template-columns: 1fr;
+  }
+}
+
+.galeria {
+  position: relative;
+}
+
+.galeria img,
+.sin-imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background: var(--verde-claro);
+}
+
+.sin-imagen {
+  display: grid;
+  place-items: center;
+  color: var(--texto-suave);
+}
+
+.miniaturas {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.miniaturas button {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+}
+
+.miniaturas button.activa {
+  background: #fff;
+}
+
+.detalle h3 {
+  margin: 0.25rem 0;
+  font-size: 1.6rem;
+}
+
+.descripcion {
+  margin: 0 0 0.5rem;
+  color: var(--texto-suave);
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.amenidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.precio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+}
+
+.precio strong {
+  font-size: 1.4rem;
+  color: var(--terracota);
+}
+
+.subtotal {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.vacio {
+  text-align: center;
+  color: var(--texto-suave);
+}

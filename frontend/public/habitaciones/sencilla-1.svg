@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Habitación sencilla con cama individual y ventana al mar">
+<defs>
+<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c58f"/><stop offset="1" stop-color="#f4e1c8"/></linearGradient>
+<linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a8c"/><stop offset="1" stop-color="#2b5e66"/></linearGradient>
+</defs><rect width="800" height="600" fill="#efe3d2"/><rect y="432.0" width="800" height="168.00000000000003" fill="#c9a77f"/>
+<rect y="432.0" width="800" height="6" fill="#00000014"/><rect x="470" y="70" width="250" height="200" rx="10" fill="#fff8ee"/>
+<rect x="482" y="82" width="226" height="176" rx="6" fill="url(#cielo)"/>
+<circle cx="650.0" cy="146.0" r="20.0" fill="#ffd9a0"/>
+<rect x="482" y="186.0" width="226" height="72.0" fill="url(#mar)"/>
+<path d="M490 210.0q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#ffffff88" stroke-width="3" fill="none"/>
+<line x1="595.0" y1="82" x2="595.0" y2="258" stroke="#fff8ee" stroke-width="8"/><rect x="120" y="230" width="220" height="110" rx="14" fill="#7a5233"/>
+<rect x="110" y="340" width="240" height="70" rx="12" fill="#fffaf2"/>
+<rect x="110" y="370" width="240" height="55" rx="10" fill="#3f8a8c"/>
+<rect x="135" y="315" width="85.0" height="35" rx="14" fill="#fff"/>
+<rect x="240.0" y="315" width="85.0" height="35" rx="14" fill="#fff"/>
+<rect x="114" y="425" width="12" height="25" fill="#5a3a22"/><rect x="334" y="425" width="12" height="25" fill="#5a3a22"/><rect x="380" y="380" width="80" height="60" rx="6" fill="#8a6040"/><rect x="416" y="320" width="8" height="60" fill="#5a3a22"/><path d="M390 320 h60 l-12 -40 h-36 z" fill="#f3d9a4"/><rect x="678" y="382" width="44" height="50" rx="6" fill="#c45c26"/>
+<path d="M700 382 q-40 -60 -10 -120 M700 382 q35 -50 15 -110 M700 382 q-5 -70 0 -140" stroke="#3d5a45" stroke-width="10" fill="none" stroke-linecap="round"/></svg>
