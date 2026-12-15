@@ -1,0 +1,171 @@
+name: CD
+
+# Cada merge a main que pasa el CI se publica en GHCR y se despliega en Render.
+# Un tag v* publica además la imagen con la etiqueta de versión (0.2.0, ...).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# Nunca dos despliegues a la vez; el más nuevo espera al anterior.
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  API_IMAGE: ghcr.io/dsii-uv/hotel-bahia-api
+  WEB_IMAGE: ghcr.io/dsii-uv/hotel-bahia-web
+
+jobs:
+  publicar:
+    name: Publicar imágenes en GHCR
+    # Desde workflow_run solo si el CI terminó en verde.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.info.outputs.commit }}
+      etiqueta: ${{ steps.info.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0 # para git describe
+
+      - name: Versión y etiquetas
+        id: info
+        run: |
+          COMMIT=$(git rev-parse HEAD)
+          CORTO=${COMMIT:0:7}
+          # v0.1.0 exacto en un tag; v0.1.0-5-g79c72e1 entre tags.
+          VERSION=$(git describe --tags --match 'v*' --always)
+          VERSION=${VERSION#v}
+          ETIQUETAS="sha-$CORTO"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ETIQUETAS="$ETIQUETAS ${GITHUB_REF_NAME#v}"
+          fi
+          {
+            echo "commit=$COMMIT"
+            echo "version=$VERSION"
+            echo "etiqueta=sha-$CORTO"
+            echo "etiquetas=$ETIQUETAS"
+          } >> "$GITHUB_OUTPUT"
+          echo "Versión $VERSION · commit $CORTO · etiquetas: $ETIQUETAS"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lista de etiquetas (nunca latest)
+        id: tags
+        run: |
+          for img in API WEB; do
+            nombre="${img}_IMAGE"
+            lista=""
+            for t in ${{ steps.info.outputs.etiquetas }}; do
+              lista+="${!nombre}:$t,"
+            done
+            echo "${img,,}=${lista%,}" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Backend → GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.tags.outputs.api }}
+          build-args: |
+            VERSION=${{ steps.info.outputs.version }}
+            COMMIT=${{ steps.info.outputs.commit }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.info.outputs.commit }}
+            org.opencontainers.image.version=${{ steps.info.outputs.version }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Frontend → GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          tags: ${{ steps.tags.outputs.web }}
+          build-args: |
+            VERSION=${{ steps.info.outputs.version }}
+            COMMIT=${{ steps.info.outputs.commit }}
+            API_URL=${{ vars.API_URL || 'https://hotel-bahia-api.onrender.com' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.info.outputs.commit }}
+            org.opencontainers.image.version=${{ steps.info.outputs.version }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  desplegar:
+    name: Desplegar en Render y smoke test
+    needs: publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.publicar.outputs.commit }}
+
+      - name: Desplegar en Render (imagen exacta)
+        id: render
+        env:
+          API_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          ETIQUETA: ${{ needs.publicar.outputs.etiqueta }}
+        run: |
+          # Solo pasa la primera vez: el servicio de Render se crea a partir de
+          # la imagen que acaba de publicarse, y luego se guarda su deploy hook.
+          if [[ -z "$API_HOOK" ]]; then
+            echo "::warning::Falta el secreto RENDER_DEPLOY_HOOK_API: imágenes publicadas, pero no se desplegó"
+            echo "desplegado=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # imgURL le dice a Render qué imagen desplegar: nunca "latest".
+          curl -fsS -X POST -G --data-urlencode "imgURL=$API_IMAGE:$ETIQUETA" "$API_HOOK" > /dev/null
+          echo "API → $API_IMAGE:$ETIQUETA"
+          if [[ -n "$WEB_HOOK" ]]; then
+            curl -fsS -X POST -G --data-urlencode "imgURL=$WEB_IMAGE:$ETIQUETA" "$WEB_HOOK" > /dev/null
+            echo "Frontend → $WEB_IMAGE:$ETIQUETA"
+          fi
+          echo "desplegado=true" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test contra la URL pública
+        if: steps.render.outputs.desplegado == 'true'
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_URL: ${{ vars.WEB_URL }}
+          WEB_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_WEB }}
+          COMMIT: ${{ needs.publicar.outputs.commit }}
+        # El frontend solo se revisa si también se desplegó.
+        run: scripts/smoke-test.sh "$API_URL" "$COMMIT" "${WEB_HOOK:+$WEB_URL}"
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Despliegue"
+            echo "- Imagen: \`${{ needs.publicar.outputs.etiqueta }}\`"
+            echo "- API: ${{ vars.API_URL }}"
+            echo "- Frontend: ${{ vars.WEB_URL }}"
+          } >> "$GITHUB_STEP_SUMMARY"
