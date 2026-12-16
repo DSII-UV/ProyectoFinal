@@ -147,7 +147,8 @@ export class RecepcionService {
       }
     } catch (error) {
       // 23P01: otra reserva tomó la habitación al mismo tiempo (RF-09).
-      if (codigoPg(error) === '23P01') {
+      // 40P01: deadlock con esa otra reserva; PostgreSQL abortó esta.
+      if (['23P01', '40P01'].includes(codigoPg(error) ?? '')) {
         throw new ConflictException(
           `La habitación ${nueva.number} no está libre en esas fechas`,
         );

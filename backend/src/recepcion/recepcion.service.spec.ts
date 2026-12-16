@@ -237,6 +237,16 @@ describe('RecepcionService (RF-06)', () => {
           { habitacionId: 11 },
           ConflictException,
         ],
+        [
+          {
+            destino: libre,
+            errorUpdate: Object.assign(new Error('deadlock'), {
+              code: '40P01',
+            }),
+          },
+          { habitacionId: 11 },
+          ConflictException,
+        ],
       ];
       for (const [opciones, body, error] of casos) {
         const { service } = crear(opciones);
