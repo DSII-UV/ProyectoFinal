@@ -52,8 +52,8 @@ export const routes: Routes = [
     path: 'admin',
     title: 'Administración · Hotel Bahía',
     canActivate: [rolGuard('ADMINISTRADOR')],
-    data: { titulo: 'Administración', rf: 'RF-04 · RF-05 · RF-07' },
-    loadComponent: () => import('./shared/en-construccion').then((m) => m.EnConstruccion),
+    // RF-07 Panel administrativo: ocupación diaria, ingresos por mes y reservas por estado
+    loadComponent: () => import('./admin/panel').then((m) => m.Panel),
   },
   { path: '**', redirectTo: 'catalogo' },
 ];
