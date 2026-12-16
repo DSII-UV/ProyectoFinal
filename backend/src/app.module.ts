@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { PanelModule } from './panel/panel.module';
 import { VersionController } from './version/version.controller';
 import { AuthModule } from './auth/auth.module';
 import { CatalogoModule } from './catalogo/catalogo.module';
@@ -15,6 +16,7 @@ import { ObservabilidadModule } from './observabilidad/observabilidad.module';
     DatabaseModule,
     AuthModule,
     HealthModule,
+    PanelModule,
     CatalogoModule,
     InventoryModule,
     ReservasModule,
