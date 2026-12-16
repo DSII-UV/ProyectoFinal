@@ -6,7 +6,7 @@ WORKDIR /app
 
 # URL pública de la API con la que se compila el frontend.
 # Local (compose): http://localhost:3000 · Nube: la URL de Render.
-ARG API_URL=https://hotel-bahia-api.onrender.com
+ARG API_URL=http://localhost:3000
 
 COPY package*.json ./
 RUN npm ci

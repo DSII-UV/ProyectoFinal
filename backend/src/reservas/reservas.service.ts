@@ -69,6 +69,9 @@ const SIN_CRUCE = `NOT EXISTS (
 
 const INTENTOS_CODIGO = 5;
 
+/** Violación de la restricción reservations_sin_cruce (migración 005). */
+const CRUCE_CONCURRENTE = '23P01';
+
 const esPersonal = (u: JwtPayload) => u.role !== 'HUESPED';
 
 @Injectable()
@@ -78,17 +81,18 @@ export class ReservasService {
   async crear(body: unknown, usuario: JwtPayload): Promise<Reserva> {
     const solicitud = validarSolicitud(body);
     const huesped = await this.datosHuesped(solicitud, usuario);
-    const habitacion = solicitud.habitacionId
-      ? await this.habitacionPedida(solicitud)
-      : await this.habitacionLibreDelTipo(solicitud);
-
-    const c = cotizar(
-      solicitud.llegada,
-      solicitud.salida,
-      habitacion.nightly_rate,
-    );
 
     for (let intento = 1; ; intento++) {
+      // Se vuelve a elegir la habitación en cada intento: si otra reserva
+      // simultánea ganó la habitación, al reservar por tipo se toma otra libre.
+      const habitacion = solicitud.habitacionId
+        ? await this.habitacionPedida(solicitud)
+        : await this.habitacionLibreDelTipo(solicitud);
+      const c = cotizar(
+        solicitud.llegada,
+        solicitud.salida,
+        habitacion.nightly_rate,
+      );
       try {
         const { rows } = await this.db.query<{ code: string }>(
           `INSERT INTO reservations (code, room_id, user_id, created_by,
@@ -114,10 +118,20 @@ export class ReservasService {
         );
         return this.obtener(rows[0].code, usuario);
       } catch (error) {
-        // 23505 = código repetido (muy improbable): se genera otro.
-        if (codigoPg(error) !== '23505' || intento >= INTENTOS_CODIGO) {
-          throw error;
+        const codigo = codigoPg(error);
+        const reintentar =
+          intento < INTENTOS_CODIGO &&
+          // 23505 = código repetido (muy improbable): se genera otro.
+          (codigo === '23505' ||
+            // 23P01 = otra reserva simultánea tomó la habitación (RF-09).
+            (codigo === CRUCE_CONCURRENTE && !solicitud.habitacionId));
+        if (reintentar) continue;
+        if (codigo === CRUCE_CONCURRENTE) {
+          throw new ConflictException(
+            'La habitación ya está reservada en esas fechas',
+          );
         }
+        throw error;
       }
     }
   }

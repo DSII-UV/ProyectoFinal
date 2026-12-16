@@ -364,6 +364,94 @@ describe('ReservasService', () => {
     });
   });
 
+  describe('crear con reservas simultáneas (RF-09)', () => {
+    const conUsuario: [RegExp, unknown] = [
+      /FROM users WHERE id/,
+      rows([{ name: 'Huésped Demo', email: 'h@x.com' }]),
+    ];
+    const cruce = () =>
+      Object.assign(new Error('conflicting key value'), { code: '23P01' });
+
+    it('por tipo: si otra reserva ganó la habitación, toma la siguiente libre', async () => {
+      let elecciones = 0;
+      const { service, query } = crearDb([
+        conUsuario,
+        [/SELECT capacity FROM room_types/, rows([{ capacity: 2 }])],
+        [
+          /WHERE r.type_id = \$1/,
+          () =>
+            rows([
+              {
+                id: ++elecciones === 1 ? 7 : 8,
+                status: 'DISPONIBLE',
+                capacity: 2,
+                nightly_rate: 1,
+              },
+            ]),
+        ],
+        [
+          /INSERT INTO reservations/,
+          () => (elecciones === 1 ? cruce() : rows([{ code: 'HB-DDDDDD' }])),
+        ],
+        [/WHERE x.code = \$1/, rows([fila({ code: 'HB-DDDDDD' })])],
+      ]);
+      await expect(service.crear(solicitud, HUESPED)).resolves.toMatchObject({
+        codigo: 'HB-DDDDDD',
+      });
+      const inserts = query.mock.calls.filter(([sql]) => /INSERT/.test(sql));
+      expect(inserts).toHaveLength(2);
+      expect((inserts[1] as unknown[])[1]).toEqual(expect.arrayContaining([8]));
+    });
+
+    it('por habitación: la reserva que pierde la carrera recibe 409', async () => {
+      const { service, query } = crearDb([
+        conUsuario,
+        [
+          /WHERE r.id = \$1/,
+          rows([
+            {
+              id: 7,
+              status: 'DISPONIBLE',
+              capacity: 2,
+              nightly_rate: 1,
+              libre: true,
+            },
+          ]),
+        ],
+        [/INSERT INTO reservations/, cruce],
+      ]);
+      await expect(
+        service.crear(
+          {
+            habitacionId: 7,
+            llegada: solicitud.llegada,
+            salida: solicitud.salida,
+            huespedes: 2,
+          },
+          HUESPED,
+        ),
+      ).rejects.toThrow(ConflictException);
+      expect(
+        query.mock.calls.filter(([sql]) => /INSERT/.test(sql)),
+      ).toHaveLength(1);
+    });
+
+    it('por tipo: después de 5 cruces seguidos responde 409', async () => {
+      const { service } = crearDb([
+        conUsuario,
+        [/SELECT capacity FROM room_types/, rows([{ capacity: 2 }])],
+        [
+          /WHERE r.type_id = \$1/,
+          rows([{ id: 7, status: 'DISPONIBLE', capacity: 2, nightly_rate: 1 }]),
+        ],
+        [/INSERT INTO reservations/, cruce],
+      ]);
+      await expect(service.crear(solicitud, HUESPED)).rejects.toThrow(
+        /ya está reservada/,
+      );
+    });
+  });
+
   describe('listar y obtener', () => {
     it('el huésped solo lista sus reservas', async () => {
       const { service, query } = crearDb([

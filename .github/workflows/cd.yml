@@ -97,6 +97,15 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
+      - name: Revisar la URL pública de la API
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          # El frontend queda compilado con esta URL: sin la variable apuntaría a localhost.
+          if [[ -z "$API_URL" ]]; then
+            echo "::warning::Falta la variable API_URL: el frontend se compila contra http://localhost:3000"
+          fi
+
       - name: Frontend → GHCR
         uses: docker/build-push-action@v6
         with:
@@ -106,7 +115,7 @@ jobs:
           build-args: |
             VERSION=${{ steps.info.outputs.version }}
             COMMIT=${{ steps.info.outputs.commit }}
-            API_URL=${{ vars.API_URL || 'https://hotel-bahia-api.onrender.com' }}
+            API_URL=${{ vars.API_URL || 'http://localhost:3000' }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ steps.info.outputs.commit }}
