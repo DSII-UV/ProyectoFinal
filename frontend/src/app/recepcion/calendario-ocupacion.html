@@ -1,0 +1,102 @@
+<header class="cabecera">
+  <h2>Calendario de ocupación</h2>
+  <div class="navegacion-mes">
+    <button
+      type="button"
+      class="boton boton-secundario"
+      aria-label="Mes anterior"
+      (click)="cambiarMes(-1)"
+    >
+      ‹
+    </button>
+    <span class="mes" data-testid="mes">{{ titulo() }}</span>
+    <button
+      type="button"
+      class="boton boton-secundario"
+      aria-label="Mes siguiente"
+      (click)="cambiarMes(1)"
+    >
+      ›
+    </button>
+    <button type="button" class="boton boton-secundario" (click)="irAHoy()">Hoy</button>
+  </div>
+</header>
+
+@if (resumenHoy(); as r) {
+  <p class="resumen" data-testid="resumen-hoy">
+    Hoy: <strong>{{ r.porcentaje }} %</strong> de ocupación · {{ r.ocupadas }} de
+    {{ r.total }} habitaciones
+  </p>
+}
+
+<ul class="leyenda" aria-label="Leyenda">
+  @for (estado of estados; track estado) {
+    <li><span class="celda {{ estado }}"></span>{{ etiquetas[estado] }}</li>
+  }
+</ul>
+
+@if (error(); as mensaje) {
+  <p class="alerta" role="alert">{{ mensaje }}</p>
+}
+
+@if (cargando()) {
+  <p class="estado" aria-live="polite">Cargando calendario…</p>
+} @else if (calendario(); as cal) {
+  <div class="tarjeta contenedor-tabla">
+    <table>
+      <caption class="oculto">
+        Ocupación de
+        {{
+          titulo()
+        }}
+        por habitación y día
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-habitacion">Habitación</th>
+          @for (dia of cal.dias; track dia) {
+            <th
+              scope="col"
+              [class.hoy]="dia === hoy"
+              [class.finde]="inicialDia(dia) === 'S' || inicialDia(dia) === 'D'"
+            >
+              <span class="inicial">{{ inicialDia(dia) }}</span>{{ +dia.slice(8) }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (h of cal.habitaciones; track h.id) {
+          <tr data-testid="fila">
+            <th scope="row" class="col-habitacion">
+              <strong>{{ h.numero }}</strong> <small>{{ h.tipo }}</small>
+            </th>
+            @for (estado of h.dias; track $index) {
+              <td [class.hoy]="cal.dias[$index] === hoy">
+                <span
+                  class="celda {{ estado }}"
+                  [attr.title]="descripcion(h.numero, cal.dias[$index], estado)"
+                  [attr.aria-label]="descripcion(h.numero, cal.dias[$index], estado)"
+                ></span>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" class="col-habitacion">Ocupación %</th>
+          @for (o of cal.ocupacion; track o.fecha) {
+            <td
+              class="porcentaje"
+              [class.hoy]="o.fecha === hoy"
+              [attr.title]="o.ocupadas + ' de ' + o.total"
+            >
+              {{ o.porcentaje }}
+            </td>
+          }
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+}

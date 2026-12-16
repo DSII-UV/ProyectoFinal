@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { sqlReservaQueSeCruza } from '../disponibilidad/reservas-lectura.service';
 import { FiltrosCatalogo, noches } from './catalogo.filtros';
 
 /** Fila tal como sale de PostgreSQL (NUMERIC y COUNT llegan como texto). */
@@ -28,13 +29,16 @@ export interface TipoCatalogo {
   subtotal?: number; // noches × tarifa (sin recargo de temporada, eso es RF-03)
 }
 
-const SELECT_BASE = `
+/** Una habitación cuenta como libre si no está en mantenimiento y, cuando hay
+ * fechas, no tiene una reserva activa que se cruce con ellas (RF-02). */
+const selectBase = (libre: string) => `
   SELECT t.id, t.name, t.description, t.capacity, t.nightly_rate,
          t.amenities, t.images,
-         COUNT(r.id) FILTER (WHERE r.status <> 'EN_MANTENIMIENTO')
-           AS habitaciones_libres
+         COUNT(r.id) FILTER (WHERE ${libre}) AS habitaciones_libres
   FROM room_types t
   LEFT JOIN rooms r ON r.type_id = t.id`;
+
+const NO_MANTENIMIENTO = `r.status <> 'EN_MANTENIMIENTO'`;
 
 @Injectable()
 export class CatalogoService {
@@ -43,10 +47,8 @@ export class CatalogoService {
   /**
    * Lista los tipos de habitación que cumplen los filtros.
    * Una habitación en mantenimiento nunca cuenta como libre (RF-04).
-   * Con fechas, solo aparecen tipos con al menos una habitación libre.
-   *
-   * Cuando exista la tabla de reservas (RF-03) hay que excluir aquí las
-   * habitaciones con una reserva activa que se cruce con [llegada, salida).
+   * Con fechas, solo aparecen tipos con al menos una habitación libre, y no
+   * cuentan las habitaciones con una reserva activa en [llegada, salida).
    */
   async listar(filtros: FiltrosCatalogo = {}): Promise<TipoCatalogo[]> {
     const condiciones: string[] = [];
@@ -64,16 +66,24 @@ export class CatalogoService {
     if (filtros.precioMax !== undefined)
       agregar('t.nightly_rate <= ?', filtros.precioMax);
 
+    let libre = NO_MANTENIMIENTO;
+    const conFechas = Boolean(filtros.llegada && filtros.salida);
+    if (conFechas) {
+      params.push(filtros.llegada, filtros.salida);
+      const pLlegada = `$${params.length - 1}`;
+      const pSalida = `$${params.length}`;
+      libre += ` AND NOT ${sqlReservaQueSeCruza('r', pLlegada, pSalida)}`;
+    }
+
     const where = condiciones.length
       ? `WHERE ${condiciones.join(' AND ')}`
       : '';
-    const conFechas = Boolean(filtros.llegada && filtros.salida);
     const having = conFechas
-      ? `HAVING COUNT(r.id) FILTER (WHERE r.status <> 'EN_MANTENIMIENTO') > 0`
+      ? `HAVING COUNT(r.id) FILTER (WHERE ${libre}) > 0`
       : '';
 
     const { rows } = await this.db.query<TipoRow>(
-      `${SELECT_BASE} ${where} GROUP BY t.id ${having} ORDER BY t.nightly_rate, t.id`,
+      `${selectBase(libre)} ${where} GROUP BY t.id ${having} ORDER BY t.nightly_rate, t.id`,
       params,
     );
 
@@ -86,7 +96,7 @@ export class CatalogoService {
 
   async detalle(id: number): Promise<TipoCatalogo> {
     const { rows } = await this.db.query<TipoRow>(
-      `${SELECT_BASE} WHERE t.id = $1 GROUP BY t.id`,
+      `${selectBase(NO_MANTENIMIENTO)} WHERE t.id = $1 GROUP BY t.id`,
       [id],
     );
     if (!rows[0]) {

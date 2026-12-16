@@ -1,0 +1,98 @@
+<h2>Habitaciones libres</h2>
+
+<form class="tarjeta filtros" [formGroup]="form" (ngSubmit)="buscar()" novalidate>
+  <div class="campo">
+    <label for="libres-llegada">Llegada</label>
+    <input id="libres-llegada" type="date" formControlName="llegada" [min]="hoy" />
+  </div>
+  <div class="campo">
+    <label for="libres-salida">Salida</label>
+    <input
+      id="libres-salida"
+      type="date"
+      formControlName="salida"
+      [min]="form.controls.llegada.value || hoy"
+    />
+  </div>
+  <div class="campo">
+    <label for="libres-tipo">Tipo</label>
+    <select id="libres-tipo" formControlName="tipoId">
+      <option [ngValue]="null">Todos</option>
+      @for (tipo of tipos(); track tipo.id) {
+        <option [ngValue]="tipo.id">{{ tipo.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div class="campo">
+    <label for="libres-huespedes">Huéspedes</label>
+    <input
+      id="libres-huespedes"
+      type="number"
+      min="1"
+      formControlName="huespedes"
+      placeholder="Cualquiera"
+    />
+  </div>
+  <button type="submit" class="boton" [disabled]="cargando()">Consultar</button>
+
+  @if (form.touched && form.errors; as e) {
+    <p class="alerta validacion" role="alert">
+      @if (e['fechasIncompletas']) {
+        Indica la fecha de llegada y la de salida.
+      }
+      @if (e['llegadaPasada']) {
+        La llegada no puede ser en el pasado.
+      }
+      @if (e['salidaAntes']) {
+        La salida debe ser después de la llegada.
+      }
+    </p>
+  }
+</form>
+
+@if (error(); as mensaje) {
+  <p class="alerta" role="alert">{{ mensaje }}</p>
+}
+
+@if (cargando()) {
+  <p class="estado" aria-live="polite">Consultando…</p>
+} @else if (libres(); as lista) {
+  <p class="estado" aria-live="polite" data-testid="total-libres">
+    {{ lista.length }} {{ lista.length === 1 ? 'habitación libre' : 'habitaciones libres' }}
+  </p>
+  @if (lista.length) {
+    <div class="tarjeta contenedor-tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Habitación</th>
+            <th scope="col">Piso</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Capacidad</th>
+            <th scope="col">Tarifa / noche</th>
+            <th scope="col">Estadía</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of lista; track h.id) {
+            <tr data-testid="libre">
+              <td>
+                <strong>{{ h.numero }}</strong>
+              </td>
+              <td>{{ h.piso }}</td>
+              <td>{{ h.tipo }}</td>
+              <td>{{ h.capacidad }}</td>
+              <td>{{ h.tarifa | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td>
+                {{ h.noches }} {{ h.noches === 1 ? 'noche' : 'noches' }} ·
+                {{ h.subtotal | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="tarjeta vacio">No hay habitaciones libres en esas fechas.</p>
+  }
+}

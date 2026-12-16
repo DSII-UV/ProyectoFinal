@@ -1,0 +1,140 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cabecera h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.navegacion-mes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mes {
+  display: inline-block;
+  min-width: 10rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.mes::first-letter {
+  text-transform: uppercase;
+}
+
+.resumen {
+  margin: 1rem 0 0;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  padding: 0.75rem;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+th,
+td {
+  padding: 0.2rem;
+  text-align: center;
+}
+
+thead th {
+  min-width: 1.6rem;
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.inicial {
+  display: block;
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+.finde {
+  background: rgba(28, 36, 31, 0.04);
+}
+
+.hoy {
+  background: rgba(196, 92, 38, 0.12);
+}
+
+.col-habitacion {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 7.5rem;
+  padding-right: 0.75rem;
+  background: var(--tarjeta);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.col-habitacion small {
+  margin-left: 0.35rem;
+  color: var(--texto-suave);
+}
+
+.celda {
+  display: inline-block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.3rem;
+  vertical-align: middle;
+}
+
+.LIBRE {
+  background: #e3eee6;
+  border: 1px solid #c5d8ca;
+}
+
+.RESERVADA {
+  background: #e9a23b;
+}
+
+.OCUPADA {
+  background: var(--terracota);
+}
+
+.MANTENIMIENTO {
+  background: repeating-linear-gradient(45deg, #8b938d 0 3px, #c4c9c5 3px 6px);
+}
+
+tfoot th,
+.porcentaje {
+  border-top: 1px solid var(--borde);
+  font-weight: 600;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

@@ -58,6 +58,16 @@ function fecha(nombre: string, valor: unknown) {
   return t;
 }
 
+/**
+ * Fecha de hoy en Colombia (UTC-5) como AAAA-MM-DD. Con la fecha UTC, desde
+ * las 7 p. m. el servidor creería que ya es mañana y rechazaría llegar hoy.
+ */
+export function hoyColombia(ahora = new Date()): string {
+  return new Date(ahora.getTime() - 5 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 /** Número de noches entre dos fechas AAAA-MM-DD. */
 export function noches(llegada: string, salida: string): number {
   const a = Date.parse(`${llegada}T00:00:00Z`);
@@ -71,7 +81,7 @@ export function noches(llegada: string, salida: string): number {
  */
 export function parseFiltros(
   query: Record<string, unknown>,
-  hoy: string = new Date().toISOString().slice(0, 10),
+  hoy: string = hoyColombia(),
 ): FiltrosCatalogo {
   const filtros: FiltrosCatalogo = {
     huespedes: entero('huespedes', query.huespedes, 1),
