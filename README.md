@@ -23,10 +23,10 @@ Usuarios de demostración (la contraseña es `SEED_PASSWORD`, configurada en Ren
 | RF-01 Catálogo | Tipos con capacidad, tarifa, amenidades e imágenes; filtros por fechas, huéspedes, tipo y precio | `/catalogo` |
 | RF-02 Disponibilidad | Habitaciones libres por fechas y calendario mensual de ocupación | Recepción |
 | RF-03 Reservas | Validación de fechas, capacidad y solapamiento; temporada alta +20 %; código único; estados; cancelación sin cargo hasta 48 h antes | `/reservas` |
-| RF-04 Inventario | CRUD de tipos y habitaciones con estado operativo | API `/room-types`, `/rooms` |
-| RF-05 Dotación | Existencias por habitación, consumos del minibar y alerta de existencias bajas | API `/supplies`, `/consumptions` |
+| RF-04 Inventario | CRUD de tipos y habitaciones con estado operativo | Administración → Inventario |
+| RF-05 Dotación | Existencias por habitación, consumos del minibar y alerta de existencias bajas | Recepción → Dotación y minibar |
 | RF-06 Recepción | Check-in, check-out, cambio de habitación y cuenta en PDF | Recepción → Check-in y check-out |
-| RF-07 Panel | Ocupación diaria, ingresos por mes y reservas por estado | Administración |
+| RF-07 Panel | Ocupación diaria, ingresos por mes y reservas por estado | Administración → Panel |
 | RF-08 Seguridad | JWT por rol (Huésped, Recepcionista, Administrador); migraciones y semilla | `/auth/login` |
 | RF-09 Concurrencia | Restricción de exclusión en PostgreSQL: de dos reservas simultáneas solo una se confirma | `backend/test/concurrencia.e2e-spec.ts` |
 

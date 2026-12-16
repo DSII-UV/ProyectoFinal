@@ -6,6 +6,15 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-16
+
+### Agregado
+- Pantalla de inventario en Administración: crear, editar y borrar tipos y habitaciones, y cambiar su estado operativo (RF-04).
+- Pantalla de dotación y minibar en Recepción: existencias por habitación, consumos cargados a la reserva del huésped alojado y alerta de existencias bajas (RF-05).
+
+### Corregido
+- El smoke test podía fallar al revisar `/metrics` aunque la API estuviera bien (`curl | grep -q` con `pipefail`).
+
 ## [1.0.0] - 2026-12-16
 
 Primera versión estable: sistema completo desplegado en Render con base de datos en Neon.
@@ -51,7 +60,8 @@ Primera versión estable: sistema completo desplegado en Render con base de dato
 - `ci.yml` con trabajos paralelos (lint, pruebas unitarias con cobertura, e2e con PostgreSQL, imagen Docker y frontend) y `main` protegida.
 - Dockerfile por etapas del backend, sin privilegios y con HEALTHCHECK; `/health`.
 
-[Sin publicar]: https://github.com/DSII-UV/ProyectoFinal/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/DSII-UV/ProyectoFinal/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/DSII-UV/ProyectoFinal/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DSII-UV/ProyectoFinal/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/DSII-UV/ProyectoFinal/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DSII-UV/ProyectoFinal/compare/v0.1.0...v0.2.0
