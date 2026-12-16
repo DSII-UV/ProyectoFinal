@@ -50,6 +50,12 @@ export const routes: Routes = [
         title: 'Check-in y check-out · Recepción · Hotel Bahía',
         loadComponent: () => import('./recepcion/estadias').then((m) => m.Estadias),
       },
+      {
+        // RF-05 Dotación: existencias, consumos del minibar y alerta de existencias bajas
+        path: 'dotacion',
+        title: 'Dotación y minibar · Recepción · Hotel Bahía',
+        loadComponent: () => import('./recepcion/dotacion').then((m) => m.Dotacion),
+      },
     ],
   },
   {
