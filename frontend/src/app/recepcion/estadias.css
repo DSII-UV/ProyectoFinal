@@ -1,0 +1,85 @@
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.8rem;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.validacion {
+  grid-column: 1 / -1;
+}
+
+.estado,
+.vacio {
+  color: var(--texto-suave);
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  padding: 0.5rem 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Estadías (RF-06) */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.acciones .boton {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.cambio {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.cambio select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.aviso {
+  display: block;
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.cuenta {
+  margin-bottom: 1rem;
+}
+
+.cuenta p {
+  margin: 0.25rem 0;
+}
