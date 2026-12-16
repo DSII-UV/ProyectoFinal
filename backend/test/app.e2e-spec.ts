@@ -59,4 +59,14 @@ describe('Operación (e2e)', () => {
       .expect(200)
       .expect((res) => expect(res.body).toHaveProperty('commit'));
   });
+
+  it('GET /metrics expone métricas Prometheus con las peticiones por ruta', async () => {
+    await request(app.getHttpServer()).get('/version').expect(200);
+    const res = await request(app.getHttpServer()).get('/metrics').expect(200);
+    expect(res.headers['content-type']).toContain('text/plain');
+    expect(res.text).toMatch(
+      /http_requests_total\{method="GET",route="\/version",status="200"\} \d+/,
+    );
+    expect(res.text).toContain('process_resident_memory_bytes');
+  });
 });
