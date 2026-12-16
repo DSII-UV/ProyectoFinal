@@ -1,0 +1,99 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) 1fr;
+  gap: 1rem;
+  align-items: end;
+}
+
+.huesped,
+.vacio {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.bajas ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.aviso {
+  display: block;
+  padding: 0.6rem 1rem;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  padding: 0.5rem 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+tr.baja td:nth-child(3) {
+  color: var(--error);
+  font-weight: 600;
+}
+
+td small {
+  color: var(--texto-suave);
+  font-weight: 400;
+}
+
+.corto {
+  width: 4.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.acciones .boton {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.consumos {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 40rem) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,6 +6,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
  *  - calendario  → RF-02 calendario mensual de ocupación
  *  - disponibles → RF-02 habitaciones libres por rango de fechas
  *  - estadias    → RF-06 check-in, check-out, cambio de habitación y cuenta en PDF
+ *  - dotacion    → RF-05 existencias, consumos del minibar y alerta de existencias bajas
  */
 @Component({
   selector: 'app-recepcion',
@@ -16,6 +17,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       <a routerLink="calendario" routerLinkActive="activa">Calendario de ocupación</a>
       <a routerLink="disponibles" routerLinkActive="activa">Habitaciones libres</a>
       <a routerLink="estadias" routerLinkActive="activa">Check-in y check-out</a>
+      <a routerLink="dotacion" routerLinkActive="activa">Dotación y minibar</a>
     </nav>
     <router-outlet />
   `,

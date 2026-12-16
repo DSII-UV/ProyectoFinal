@@ -5,7 +5,7 @@ describe('rutas', () => {
     const recepcion = routes.find((r) => r.path === 'recepcion')!;
     expect(recepcion.canActivate?.length).toBe(1);
     const hijas = recepcion.children!.map((r) => r.path);
-    expect(hijas).toEqual(['', 'calendario', 'disponibles', 'estadias']);
+    expect(hijas).toEqual(['', 'calendario', 'disponibles', 'estadias', 'dotacion']);
     expect(recepcion.children![0].redirectTo).toBe('calendario');
   });
 
