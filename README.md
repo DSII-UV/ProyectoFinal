@@ -7,9 +7,9 @@ Stack: Angular (frontend) · NestJS (backend) · PostgreSQL.
 
 | | URL |
 |---|---|
-| Aplicación | **PENDIENTE_WEB_URL** |
-| API | **PENDIENTE_API_URL** (`/health`, `/version`, `/metrics`) |
-| Monitor de disponibilidad | **PENDIENTE_MONITOR_URL** |
+| Aplicación | https://hotel-bahia-web-dsii.onrender.com |
+| API | https://hotel-bahia-api-dsii.onrender.com (`/health`, `/version`, `/metrics`) |
+| Monitor de disponibilidad | https://stats.uptimerobot.com/fRTgn2a1rj (UptimeRobot sobre `/health` cada 5 min) |
 
 El plan gratuito de Render apaga el servicio sin tráfico: la primera petición puede tardar ~1 minuto.
 
