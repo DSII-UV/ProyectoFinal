@@ -63,8 +63,22 @@ export const routes: Routes = [
     path: 'admin',
     title: 'Administración · Hotel Bahía',
     canActivate: [rolGuard('ADMINISTRADOR')],
-    // RF-07 Panel administrativo: ocupación diaria, ingresos por mes y reservas por estado
-    loadComponent: () => import('./admin/panel').then((m) => m.Panel),
+    loadComponent: () => import('./admin/admin').then((m) => m.Admin),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'panel' },
+      {
+        // RF-07 Panel administrativo: ocupación diaria, ingresos por mes y reservas por estado
+        path: 'panel',
+        title: 'Panel · Administración · Hotel Bahía',
+        loadComponent: () => import('./admin/panel').then((m) => m.Panel),
+      },
+      {
+        // RF-04 Inventario: CRUD de tipos y habitaciones con estado operativo
+        path: 'inventario',
+        title: 'Inventario · Administración · Hotel Bahía',
+        loadComponent: () => import('./admin/inventario').then((m) => m.Inventario),
+      },
+    ],
   },
   { path: '**', redirectTo: 'catalogo' },
 ];
