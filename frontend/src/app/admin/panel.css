@@ -1,0 +1,128 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+h3 {
+  margin: 0 0 1rem;
+}
+
+.nota {
+  color: var(--texto-suave);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.kpi {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.kpi span,
+.kpi small {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.kpi strong {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 2rem;
+}
+
+.alerta-kpi strong {
+  color: var(--error);
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.25rem;
+}
+
+.barras {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 10rem;
+}
+
+.barra {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+
+.barra .relleno {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--terracota);
+}
+
+.barra .relleno.verde {
+  background: var(--verde);
+}
+
+.barra small {
+  margin-top: 0.25rem;
+  color: var(--texto-suave);
+  font-size: 0.7rem;
+}
+
+.estados {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.estados li {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pista {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--verde-claro);
+  overflow: hidden;
+}
+
+.pista .relleno {
+  display: block;
+  height: 100%;
+  background: var(--verde);
+}
+
+.estados strong {
+  text-align: right;
+}
+
+.bajas {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--error);
+}

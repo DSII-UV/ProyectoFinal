@@ -1,0 +1,104 @@
+<p class="etiqueta">Administración · RF-07</p>
+<div class="cabecera">
+  <h2>Panel administrativo</h2>
+  <div class="campo">
+    <label for="panel-mes">Mes</label>
+    <input id="panel-mes" type="month" [(ngModel)]="mes" (ngModelChange)="cargar()" />
+  </div>
+</div>
+
+@if (error(); as texto) {
+  <p class="alerta" role="alert">{{ texto }}</p>
+}
+
+@if (datos(); as d) {
+  <section class="kpis" aria-label="Resumen de hoy">
+    <div class="tarjeta kpi">
+      <span>Ocupación hoy</span>
+      <strong data-testid="ocupacion-hoy">{{ d.hoy.porcentaje | number: '1.0-1' }} %</strong>
+      <small>{{ d.hoy.ocupadas }} de {{ d.hoy.habitaciones }} habitaciones</small>
+    </div>
+    <div class="tarjeta kpi">
+      <span>Llegadas hoy</span>
+      <strong>{{ d.hoy.llegadas }}</strong>
+    </div>
+    <div class="tarjeta kpi">
+      <span>Salidas hoy</span>
+      <strong>{{ d.hoy.salidas }}</strong>
+    </div>
+    <div class="tarjeta kpi" [class.alerta-kpi]="d.hoy.existenciasBajas > 0">
+      <span>Existencias bajas</span>
+      <strong>{{ d.hoy.existenciasBajas }}</strong>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Ocupación diaria</h3>
+    <div class="barras diaria" role="list" aria-label="Ocupación por día del mes">
+      @for (o of d.ocupacionDiaria; track o.fecha) {
+        <div
+          class="barra"
+          role="listitem"
+          [title]="o.fecha + ': ' + o.ocupadas + ' ocupadas (' + o.porcentaje + ' %)'"
+        >
+          <span class="relleno" [style.height.%]="o.porcentaje"></span>
+          <small>{{ dia(o.fecha) }}</small>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="dos-columnas">
+    <section class="tarjeta">
+      <h3>Ingresos por mes</h3>
+      <p class="nota">
+        Total del año:
+        <strong data-testid="total-anio">{{
+          totalAnio() | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+        }}</strong>
+        (hospedaje + consumos + cargos de cancelación)
+      </p>
+      <div class="barras ingresos" role="list" aria-label="Ingresos por mes">
+        @for (m of ingresos(); track m.mes) {
+          <div
+            class="barra"
+            role="listitem"
+            [title]="m.mes + ': ' + (m.total | currency: 'COP' : 'symbol-narrow' : '1.0-0')"
+          >
+            <span class="relleno verde" [style.height.%]="m.alto"></span>
+            <small>{{ m.nombre }}</small>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h3>Reservas por estado</h3>
+      <ul class="estados">
+        @for (e of estados(); track e.clave) {
+          <li>
+            <span class="nombre">{{ e.nombre }}</span>
+            <span class="pista"><span class="relleno" [style.width.%]="e.porcentaje"></span></span>
+            <strong [attr.data-testid]="'estado-' + e.clave">{{ e.n }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else if (!error()) {
+  <p class="nota" aria-live="polite">Cargando…</p>
+}
+
+@if (bajas().length > 0) {
+  <section class="tarjeta">
+    <h3>Alerta de existencias bajas</h3>
+    <ul class="bajas">
+      @for (b of bajas(); track $index) {
+        <li>
+          Habitación {{ b.room_number }}: {{ b.item_name }} — quedan {{ b.quantity }} (mínimo
+          {{ b.min_quantity }})
+        </li>
+      }
+    </ul>
+  </section>
+}
