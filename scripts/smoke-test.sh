@@ -7,7 +7,8 @@
 #    Render ya cambió de versión (y cubre el arranque en frío del plan gratis).
 # 2. /health debe responder 200 con la base de datos arriba.
 # 3. /catalogo debe responder los 3 tipos de la semilla (la API funciona de verdad).
-# 4. Si se pasa WEB_URL: el frontend carga y su version.json es del mismo commit.
+# 4. /metrics expone métricas Prometheus.
+# 5. Si se pasa WEB_URL: el frontend carga y su version.json es del mismo commit.
 set -euo pipefail
 
 API_URL="${1:?Falta API_URL}"
@@ -60,7 +61,11 @@ tipos=$(curl -fsS --max-time 30 "$API_URL/catalogo" | jq 'length')
 (( tipos >= 3 )) || falla "/catalogo devolvió $tipos tipos (se esperaban al menos 3)"
 ok "/catalogo → $tipos tipos de habitación"
 
-# 4. Frontend
+# 4. Métricas
+curl -fsS --max-time 30 "$API_URL/metrics" | grep -q "^http_requests_total" || falla "/metrics no expone http_requests_total"
+ok "/metrics → métricas Prometheus"
+
+# 5. Frontend
 if [[ -n "$WEB_URL" ]]; then
   esperar_commit "$WEB_URL/version.json" "El frontend"
   curl -fsS --max-time 30 "$WEB_URL/" | grep -qi "<app-root" || falla "El frontend no devolvió la aplicación Angular"
