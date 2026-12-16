@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { Recepcion } from './recepcion';
 
 describe('Recepcion', () => {
-  it('muestra las pestañas de calendario y habitaciones libres', () => {
+  it('muestra las pestañas de calendario, habitaciones libres y estadías', () => {
     TestBed.configureTestingModule({ imports: [Recepcion], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Recepcion);
     fixture.detectChanges();
@@ -13,6 +13,7 @@ describe('Recepcion', () => {
     expect(enlaces).toEqual([
       ['Calendario de ocupación', '/calendario'],
       ['Habitaciones libres', '/disponibles'],
+      ['Check-in y check-out', '/estadias'],
     ]);
   });
 });
