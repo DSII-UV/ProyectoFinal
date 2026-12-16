@@ -1,0 +1,102 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.aviso {
+  display: block;
+  padding: 0.6rem 1rem;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+td input,
+td select {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  font: inherit;
+}
+
+td small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.corto {
+  width: 4.5rem;
+}
+
+.medio {
+  width: 8rem;
+}
+
+select[data-estado='EN_MANTENIMIENTO'] {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+select[data-estado='OCUPADA'] {
+  border-color: var(--terracota);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.acciones .boton {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.nuevo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--borde);
+}
+
+.nuevo .ancho {
+  grid-column: span 2;
+}
