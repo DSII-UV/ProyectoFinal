@@ -66,18 +66,34 @@
               {{ e.quantity }} <small>(mín. {{ e.min_quantity }})</small>
             </td>
             <td>
-              <input
-                type="number"
-                min="0"
-                class="corto"
-                [(ngModel)]="cantidades[e.item_id]"
-                [attr.aria-label]="'Cantidad de ' + e.name"
-                placeholder="1"
-              />
+              @if (tieneAccion(e)) {
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  class="corto"
+                  [(ngModel)]="cantidades[e.item_id]"
+                  [attr.aria-label]="'Cantidad de ' + e.name"
+                  [placeholder]="e.category === 'MINIBAR' ? '1' : ''"
+                />
+              } @else {
+                <span class="sin-accion">—</span>
+              }
             </td>
             <td class="acciones">
               @if (e.category === 'MINIBAR') {
-                <button type="button" class="boton" (click)="consumir(e)">Registrar consumo</button>
+                <button
+                  type="button"
+                  class="boton"
+                  [disabled]="e.quantity === 0"
+                  [attr.title]="
+                    e.quantity === 0 ? 'Sin existencias: el administrador debe reponer' : null
+                  "
+                  (click)="consumir(e)"
+                >
+                  {{ e.quantity === 0 ? 'Agotado' : 'Registrar consumo' }}
+                </button>
               }
               @if (esAdmin()) {
                 <button type="button" class="boton boton-secundario" (click)="reponer(e)">
@@ -89,6 +105,12 @@
         }
       </tbody>
     </table>
+    @if (!esAdmin()) {
+      <p class="nota" data-testid="nota-permisos">
+        Recepción registra los consumos del minibar, y cada consumo descuenta las existencias solo.
+        Fijar o reponer existencias (toallas, kits y minibar) lo hace el administrador.
+      </p>
+    }
   </div>
 
   @if (consumos(); as c) {

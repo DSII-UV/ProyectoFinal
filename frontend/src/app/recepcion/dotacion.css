@@ -82,6 +82,21 @@ td small {
   gap: 0.4rem;
 }
 
+.sin-accion {
+  color: var(--texto-suave);
+}
+
+.nota {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.acciones .boton[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .acciones .boton {
   padding: 0.35rem 0.8rem;
   font-size: 0.85rem;
@@ -95,5 +110,56 @@ td small {
 @media (max-width: 40rem) {
   .filtros {
     grid-template-columns: 1fr;
+  }
+
+  /* En celular cada artículo es una tarjeta: nombre y existencias a la izquierda,
+     cantidad a la derecha y los botones debajo, sin scroll horizontal. */
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  tbody td:nth-child(1),
+  tbody td:nth-child(3) {
+    grid-column: 1;
+  }
+
+  tbody td:nth-child(2) {
+    display: none;
+  }
+
+  tbody td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  tbody td.acciones {
+    grid-column: 1 / -1;
+  }
+
+  tbody td.acciones:empty {
+    display: none;
+  }
+
+  .acciones .boton {
+    flex: 1;
   }
 }

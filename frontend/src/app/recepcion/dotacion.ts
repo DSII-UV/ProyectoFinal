@@ -72,8 +72,27 @@ export class Dotacion implements OnInit {
     return e.quantity <= e.min_quantity;
   }
 
+  /** Recepción solo registra consumos del minibar; el administrador además fija existencias. */
+  protected tieneAccion(e: Existencia): boolean {
+    return e.category === 'MINIBAR' || this.esAdmin();
+  }
+
   protected consumir(e: Existencia): void {
     const cantidad = Number(this.cantidades[e.item_id] || 1);
+    if (!Number.isInteger(cantidad) || cantidad < 1) {
+      this.aviso.set(null);
+      this.error.set('La cantidad consumida debe ser un número entero de 1 o más.');
+      return;
+    }
+    if (cantidad > e.quantity) {
+      this.aviso.set(null);
+      this.error.set(
+        e.quantity === 0
+          ? `No queda ${e.name} en el minibar. El administrador debe reponerlo.`
+          : `Solo quedan ${e.quantity} de ${e.name}; no se pueden registrar ${cantidad}.`,
+      );
+      return;
+    }
     const estadia = this.estadia();
     this.ejecutar(
       this.dotacion.consumir(Number(this.habitacionId), e.item_id, cantidad, estadia?.id ?? null),
@@ -86,6 +105,7 @@ export class Dotacion implements OnInit {
   protected reponer(e: Existencia): void {
     const cantidad = Number(this.cantidades[e.item_id]);
     if (!Number.isInteger(cantidad) || cantidad < 0) {
+      this.aviso.set(null);
       this.error.set('Escribe la cantidad total que queda en la habitación.');
       return;
     }
@@ -104,6 +124,7 @@ export class Dotacion implements OnInit {
 
   private ejecutar(accion: ReturnType<DotacionService['reponer']>, exito: string): void {
     this.error.set(null);
+    this.aviso.set(null);
     accion.subscribe({
       next: () => {
         this.elegir();

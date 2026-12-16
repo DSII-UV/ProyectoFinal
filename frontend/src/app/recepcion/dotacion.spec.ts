@@ -165,6 +165,57 @@ describe('Dotacion (RF-05)', () => {
     );
   });
 
+  it('recepción no ve casilla en toallas y kits y se le explica por qué', async () => {
+    await crear();
+    await elegir();
+    const filas = Array.from(el.querySelectorAll('tbody tr'));
+    expect(filas[0].querySelector('input')).toBeNull();
+    expect(filas[1].querySelector('input')).not.toBeNull();
+    expect(el.querySelector('[data-testid="nota-permisos"]')?.textContent).toContain(
+      'lo hace el administrador',
+    );
+  });
+
+  it('el administrador ve casilla en todas las filas y no ve la nota', async () => {
+    await crear({ admin: true });
+    await elegir();
+    expect(el.querySelectorAll('tbody input').length).toBe(2);
+    expect(el.querySelector('[data-testid="nota-permisos"]')).toBeNull();
+  });
+
+  it('valida la cantidad del consumo antes de llamar al backend', async () => {
+    await crear();
+    await elegir();
+    fixture.componentInstance['cantidades'][3] = 5;
+    boton('Registrar consumo')[0].click();
+    fixture.detectChanges();
+    expect(d.consumir).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="error"]')?.textContent).toContain('Solo quedan 2');
+    fixture.componentInstance['cantidades'][3] = 1.5;
+    boton('Registrar consumo')[0].click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="error"]')?.textContent).toContain('entero de 1 o más');
+  });
+
+  it('un artículo agotado no se puede consumir', async () => {
+    await crear();
+    d.existencias.and.returnValue(
+      of([{ item_id: 3, name: 'Agua', category: 'MINIBAR', quantity: 0, min_quantity: 2 }]),
+    );
+    await elegir();
+    const [agotado] = boton('Agotado');
+    expect(agotado.disabled).toBeTrue();
+    fixture.componentInstance['consumir']({
+      item_id: 3,
+      name: 'Agua',
+      category: 'MINIBAR',
+      quantity: 0,
+      min_quantity: 2,
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="error"]')?.textContent).toContain('debe reponerlo');
+  });
+
   it('tolera fallas al cargar', async () => {
     await crear();
     d.existencias.and.returnValue(throwError(() => new Error('x')));
