@@ -8,6 +8,7 @@ import { InventoryModule } from './inventory/inventory.module';
 import { ReservasModule } from './reservas/reservas.module';
 import { DisponibilidadModule } from './disponibilidad/disponibilidad.module';
 import { SuppliesModule } from './supplies/supplies.module';
+import { ObservabilidadModule } from './observabilidad/observabilidad.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { SuppliesModule } from './supplies/supplies.module';
     ReservasModule,
     DisponibilidadModule,
     SuppliesModule,
+    ObservabilidadModule,
   ],
   controllers: [VersionController],
 })
