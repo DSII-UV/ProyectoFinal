@@ -62,13 +62,18 @@ tipos=$(curl -fsS --max-time 30 "$API_URL/catalogo" | jq 'length')
 ok "/catalogo → $tipos tipos de habitación"
 
 # 4. Métricas
-curl -fsS --max-time 30 "$API_URL/metrics" | grep -q "^http_requests_total" || falla "/metrics no expone http_requests_total"
+# Se guarda la respuesta antes de buscar: con `curl | grep -q`, grep cierra la
+# tubería al primer resultado, curl falla con "Failed writing body" y pipefail
+# marcaba el chequeo como fallido aunque /metrics estuviera bien.
+metricas=$(curl -fsS --max-time 30 "$API_URL/metrics") || falla "/metrics no respondió"
+grep -q "^http_requests_total" <<<"$metricas" || falla "/metrics no expone http_requests_total"
 ok "/metrics → métricas Prometheus"
 
 # 5. Frontend
 if [[ -n "$WEB_URL" ]]; then
   esperar_commit "$WEB_URL/version.json" "El frontend"
-  curl -fsS --max-time 30 "$WEB_URL/" | grep -qi "<app-root" || falla "El frontend no devolvió la aplicación Angular"
+  pagina=$(curl -fsS --max-time 30 "$WEB_URL/") || falla "El frontend no respondió"
+  grep -qi "<app-root" <<<"$pagina" || falla "El frontend no devolvió la aplicación Angular"
   ok "Frontend → la aplicación carga"
 fi
 

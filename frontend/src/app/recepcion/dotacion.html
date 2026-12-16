@@ -1,0 +1,117 @@
+<h2>Dotación y minibar</h2>
+
+@if (alertas().length > 0) {
+  <section class="alerta bajas" role="alert" data-testid="alertas">
+    <strong>Existencias bajas ({{ alertas().length }})</strong>
+    <ul>
+      @for (a of alertas(); track $index) {
+        <li>
+          Habitación {{ a.room_number }}: {{ a.item_name }} — quedan {{ a.quantity }} (mínimo
+          {{ a.min_quantity }})
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="tarjeta filtros">
+  <div class="campo">
+    <label for="dotacion-habitacion">Habitación</label>
+    <select id="dotacion-habitacion" [(ngModel)]="habitacionId" (ngModelChange)="elegir()">
+      <option [ngValue]="null" disabled>Elige una habitación</option>
+      @for (h of habitaciones(); track h.id) {
+        <option [ngValue]="h.id">{{ h.number }} · {{ h.type_name }}</option>
+      }
+    </select>
+  </div>
+  @if (habitacionId) {
+    <p class="huesped" data-testid="huesped">
+      @if (estadia(); as r) {
+        Huésped alojado: <strong>{{ r.huesped.nombre }}</strong> ({{ r.codigo }}). Los consumos se
+        cargan a su cuenta.
+      } @else {
+        No hay un huésped alojado: el consumo queda registrado sin reserva.
+      }
+    </p>
+  }
+</div>
+
+@if (aviso(); as texto) {
+  <p class="chip aviso" role="status" data-testid="aviso">{{ texto }}</p>
+}
+@if (error(); as texto) {
+  <p class="alerta" role="alert" data-testid="error">{{ texto }}</p>
+}
+
+@if (habitacionId && existencias(); as lista) {
+  <div class="tarjeta contenedor-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Artículo</th>
+          <th>Categoría</th>
+          <th>Existencias</th>
+          <th>Cantidad</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of lista; track e.item_id) {
+          <tr [class.baja]="baja(e)">
+            <td>
+              <strong>{{ e.name }}</strong>
+            </td>
+            <td>{{ categorias[e.category] }}</td>
+            <td>
+              {{ e.quantity }} <small>(mín. {{ e.min_quantity }})</small>
+            </td>
+            <td>
+              <input
+                type="number"
+                min="0"
+                class="corto"
+                [(ngModel)]="cantidades[e.item_id]"
+                [attr.aria-label]="'Cantidad de ' + e.name"
+                placeholder="1"
+              />
+            </td>
+            <td class="acciones">
+              @if (e.category === 'MINIBAR') {
+                <button type="button" class="boton" (click)="consumir(e)">Registrar consumo</button>
+              }
+              @if (esAdmin()) {
+                <button type="button" class="boton boton-secundario" (click)="reponer(e)">
+                  Fijar existencias
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (consumos(); as c) {
+    <section class="tarjeta">
+      <h3>Consumos de la habitación</h3>
+      @if (c.items.length === 0) {
+        <p class="vacio">Sin consumos registrados.</p>
+      } @else {
+        <ul class="consumos">
+          @for (x of c.items; track x.id) {
+            <li>
+              {{ x.created_at | date: 'dd/MM HH:mm' }} · {{ x.quantity }} × {{ x.item_name }} ·
+              {{ x.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+              @if (!x.reservation_id) {
+                <small>(sin reserva)</small>
+              }
+            </li>
+          }
+        </ul>
+        <p>
+          <strong>Total: {{ c.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+        </p>
+      }
+    </section>
+  }
+}

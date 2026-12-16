@@ -14,6 +14,7 @@ describe('Recepcion', () => {
       ['Calendario de ocupación', '/calendario'],
       ['Habitaciones libres', '/disponibles'],
       ['Check-in y check-out', '/estadias'],
+      ['Dotación y minibar', '/dotacion'],
     ]);
   });
 });
