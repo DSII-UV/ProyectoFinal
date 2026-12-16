@@ -436,6 +436,63 @@ describe('ReservasService', () => {
       ).toHaveLength(1);
     });
 
+    it('un deadlock entre reservas simultáneas se reintenta y, si la habitación ya no está libre, da 409', async () => {
+      const deadlock = Object.assign(new Error('deadlock detected'), {
+        code: '40P01',
+      });
+      let consultas = 0;
+      const { service, query } = crearDb([
+        conUsuario,
+        [
+          /WHERE r.id = \$1/,
+          () =>
+            rows([
+              {
+                id: 7,
+                status: 'DISPONIBLE',
+                capacity: 2,
+                nightly_rate: 1,
+                // El primer intento la ve libre; al reintentar ya la ganó otra.
+                libre: ++consultas === 1,
+              },
+            ]),
+        ],
+        [/INSERT INTO reservations/, deadlock],
+      ]);
+      await expect(
+        service.crear(
+          {
+            habitacionId: 7,
+            llegada: solicitud.llegada,
+            salida: solicitud.salida,
+            huespedes: 2,
+          },
+          HUESPED,
+        ),
+      ).rejects.toThrow(/ya está reservada/);
+      expect(
+        query.mock.calls.filter(([sql]) => /INSERT/.test(sql)),
+      ).toHaveLength(1);
+    });
+
+    it('si el deadlock se repite 5 veces responde 409', async () => {
+      const { service } = crearDb([
+        conUsuario,
+        [/SELECT capacity FROM room_types/, rows([{ capacity: 2 }])],
+        [
+          /WHERE r.type_id = \$1/,
+          rows([{ id: 7, status: 'DISPONIBLE', capacity: 2, nightly_rate: 1 }]),
+        ],
+        [
+          /INSERT INTO reservations/,
+          () => Object.assign(new Error('deadlock'), { code: '40P01' }),
+        ],
+      ]);
+      await expect(service.crear(solicitud, HUESPED)).rejects.toThrow(
+        ConflictException,
+      );
+    });
+
     it('por tipo: después de 5 cruces seguidos responde 409', async () => {
       const { service } = crearDb([
         conUsuario,

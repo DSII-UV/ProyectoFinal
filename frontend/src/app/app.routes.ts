@@ -22,8 +22,7 @@ export const routes: Routes = [
     path: 'reservas',
     title: 'Reservas · Hotel Bahía',
     canActivate: [rolGuard()],
-    data: { titulo: 'Reservas', rf: 'RF-03' },
-    loadComponent: () => import('./shared/en-construccion').then((m) => m.EnConstruccion),
+    loadComponent: () => import('./reservas/reservas').then((m) => m.Reservas),
   },
   {
     // RF-02 Calendario y disponibilidad (Persona 3). RF-06 agrega estadías.

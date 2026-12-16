@@ -72,6 +72,12 @@ const INTENTOS_CODIGO = 5;
 /** Violación de la restricción reservations_sin_cruce (migración 005). */
 const CRUCE_CONCURRENTE = '23P01';
 
+/** Deadlock detectado por PostgreSQL: se puede reintentar sin riesgo. */
+const DEADLOCK = '40P01';
+
+/** Espacio de los candados consultivos de reservas (pg_advisory_xact_lock). */
+const CANDADO_RESERVAS = 3;
+
 const esPersonal = (u: JwtPayload) => u.role !== 'HUESPED';
 
 @Injectable()
@@ -95,10 +101,18 @@ export class ReservasService {
       );
       try {
         const { rows } = await this.db.query<{ code: string }>(
-          `INSERT INTO reservations (code, room_id, user_id, created_by,
+          // El candado por habitación (se libera al terminar la sentencia)
+          // pone en fila las reservas simultáneas de la misma habitación: sin
+          // él, dos INSERT que se cruzan se esperan entre sí al revisar la
+          // restricción de exclusión y PostgreSQL aborta uno por deadlock.
+          `WITH candado AS (SELECT pg_advisory_xact_lock(${CANDADO_RESERVAS}, $2))
+           INSERT INTO reservations (code, room_id, user_id, created_by,
              guest_name, guest_email, guests, check_in, check_out, nights,
              high_season_nights, nightly_rate, total)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+           SELECT $1::varchar, $2::int, $3::int, $4::int, $5::varchar,
+                  $6::varchar, $7::int, $8::date, $9::date, $10::int, $11::int,
+                  $12::numeric, $13::numeric
+           FROM candado
            RETURNING code`,
           [
             generarCodigo(),
@@ -124,9 +138,12 @@ export class ReservasService {
           // 23505 = código repetido (muy improbable): se genera otro.
           (codigo === '23505' ||
             // 23P01 = otra reserva simultánea tomó la habitación (RF-09).
-            (codigo === CRUCE_CONCURRENTE && !solicitud.habitacionId));
+            (codigo === CRUCE_CONCURRENTE && !solicitud.habitacionId) ||
+            // Al reintentar se vuelve a revisar la disponibilidad: si otra
+            // reserva ganó la habitación, responde 409.
+            codigo === DEADLOCK);
         if (reintentar) continue;
-        if (codigo === CRUCE_CONCURRENTE) {
+        if (codigo === CRUCE_CONCURRENTE || codigo === DEADLOCK) {
           throw new ConflictException(
             'La habitación ya está reservada en esas fechas',
           );
