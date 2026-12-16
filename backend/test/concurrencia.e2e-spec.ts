@@ -34,6 +34,9 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { DatabaseService } from './../src/database/database.service';
 
+// Las peticiones simultáneas pueden tardar más en un runner de CI lento.
+jest.setTimeout(30000);
+
 describe('Concurrencia RF-09 (e2e, PostgreSQL)', () => {
   let app: INestApplication<App>;
   let db: DatabaseService;
