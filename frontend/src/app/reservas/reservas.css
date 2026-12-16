@@ -1,0 +1,86 @@
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.8rem;
+}
+
+h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.formulario h3 {
+  margin-top: 0;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.nota,
+.vacio {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.exito {
+  margin: 1rem 0;
+  border-color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.alerta {
+  margin-top: 1rem;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  padding: 0.5rem 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+td small {
+  display: block;
+  color: var(--error);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.chip[data-estado='CANCELADA'] {
+  background: rgba(179, 38, 30, 0.08);
+  color: var(--error);
+}
+
+.chip[data-estado='PENDIENTE'] {
+  background: rgba(196, 92, 38, 0.12);
+  color: var(--terracota-oscuro);
+}
