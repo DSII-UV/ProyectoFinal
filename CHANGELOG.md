@@ -20,6 +20,7 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Corregido
 - El frontend se compilaba contra una URL de Render que no era la del proyecto.
+- Reservas simultáneas de la misma habitación podían chocar por deadlock en PostgreSQL y responder 500; ahora se ponen en fila con un candado por habitación y la que pierde recibe 409.
 
 ## [0.2.0] - 2026-12-15
 
