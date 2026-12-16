@@ -1,0 +1,158 @@
+<p class="etiqueta">RF-04</p>
+<h2>Inventario de habitaciones</h2>
+
+@if (aviso(); as texto) {
+  <p class="chip aviso" role="status" data-testid="aviso">{{ texto }}</p>
+}
+@if (error(); as texto) {
+  <p class="alerta" role="alert" data-testid="error">{{ texto }}</p>
+}
+
+<section class="tarjeta">
+  <h3>Tipos de habitación</h3>
+  <div class="contenedor-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Capacidad</th>
+          <th>Tarifa por noche</th>
+          <th>Amenidades</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of tipos(); track t.id) {
+          <tr>
+            <td>
+              <strong>{{ t.name }}</strong>
+            </td>
+            <td>
+              <input
+                class="corto"
+                type="number"
+                min="1"
+                [(ngModel)]="t.capacity"
+                [attr.aria-label]="'Capacidad de ' + t.name"
+              />
+            </td>
+            <td>
+              <input
+                class="medio"
+                type="number"
+                min="1"
+                [(ngModel)]="t.nightly_rate"
+                [attr.aria-label]="'Tarifa de ' + t.name"
+              />
+              <small>{{ t.nightly_rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</small>
+            </td>
+            <td class="suave">{{ t.amenities.join(', ') }}</td>
+            <td class="acciones">
+              <button type="button" class="boton boton-secundario" (click)="guardarTipo(t)">
+                Guardar
+              </button>
+              <button type="button" class="boton boton-secundario" (click)="borrarTipo(t)">
+                Borrar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="nuevo" [formGroup]="formTipo" (ngSubmit)="crearTipo()" novalidate>
+    <div class="campo">
+      <label for="tipo-nombre">Nuevo tipo</label>
+      <input id="tipo-nombre" formControlName="name" placeholder="Familiar" />
+    </div>
+    <div class="campo">
+      <label for="tipo-capacidad">Capacidad</label>
+      <input id="tipo-capacidad" type="number" min="1" formControlName="capacity" />
+    </div>
+    <div class="campo">
+      <label for="tipo-tarifa">Tarifa</label>
+      <input id="tipo-tarifa" type="number" min="1" formControlName="nightly_rate" />
+    </div>
+    <div class="campo ancho">
+      <label for="tipo-amenidades">Amenidades (separadas por coma)</label>
+      <input
+        id="tipo-amenidades"
+        formControlName="amenities"
+        placeholder="Wifi, TV, Aire acondicionado"
+      />
+    </div>
+    <div class="campo ancho">
+      <label for="tipo-descripcion">Descripción</label>
+      <input id="tipo-descripcion" formControlName="description" />
+    </div>
+    <button type="submit" class="boton">Agregar tipo</button>
+  </form>
+</section>
+
+<section class="tarjeta">
+  <h3>Habitaciones</h3>
+  <p class="suave">En mantenimiento una habitación no se puede reservar.</p>
+  <div class="contenedor-tabla">
+    <table>
+      <thead>
+        <tr>
+          <th>Número</th>
+          <th>Piso</th>
+          <th>Tipo</th>
+          <th>Estado operativo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (h of habitaciones(); track h.id) {
+          <tr>
+            <td>
+              <strong>{{ h.number }}</strong>
+            </td>
+            <td>{{ h.floor }}</td>
+            <td>{{ h.type_name }}</td>
+            <td>
+              <select
+                [ngModel]="h.status"
+                (ngModelChange)="cambiarEstado(h, $event)"
+                [attr.data-estado]="h.status"
+                [attr.aria-label]="'Estado de la habitación ' + h.number"
+              >
+                @for (e of estados; track e) {
+                  <option [value]="e">{{ nombres[e] }}</option>
+                }
+              </select>
+            </td>
+            <td class="acciones">
+              <button type="button" class="boton boton-secundario" (click)="borrarHabitacion(h)">
+                Borrar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="nuevo" [formGroup]="formHabitacion" (ngSubmit)="crearHabitacion()" novalidate>
+    <div class="campo">
+      <label for="habitacion-numero">Nueva habitación</label>
+      <input id="habitacion-numero" formControlName="number" placeholder="401" />
+    </div>
+    <div class="campo">
+      <label for="habitacion-piso">Piso</label>
+      <input id="habitacion-piso" type="number" min="0" formControlName="floor" />
+    </div>
+    <div class="campo">
+      <label for="habitacion-tipo">Tipo</label>
+      <select id="habitacion-tipo" formControlName="type_id">
+        <option [ngValue]="null" disabled>Elige un tipo</option>
+        @for (t of tipos(); track t.id) {
+          <option [ngValue]="t.id">{{ t.name }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="boton">Agregar habitación</button>
+  </form>
+</section>
