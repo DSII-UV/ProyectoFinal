@@ -143,3 +143,86 @@ h3 {
   color: var(--verde);
   font-size: 0.8rem;
 }
+
+/* ---------- Detalles del navegador ---------- */
+::selection {
+  background: rgba(196, 92, 38, 0.22);
+  color: var(--texto);
+}
+
+html {
+  accent-color: var(--terracota);
+  caret-color: var(--terracota);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--terracota);
+  outline-offset: 2px;
+}
+
+/* Cifras alineadas en tablas y montos */
+table,
+.kpi strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Adaptación a pantallas pequeñas ---------- */
+
+/* Un elemento de grid o flex no debe crecer más que su columna: así las tablas
+   anchas se desplazan dentro de su tarjeta en lugar de ensanchar la página. */
+main,
+.tarjeta {
+  min-width: 0;
+}
+
+/* Pestañas de sección (Recepción y Administración): en una sola fila que se
+   desplaza de lado en celular, sin partirse en varias líneas. */
+.pestanas {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.pestanas::-webkit-scrollbar {
+  display: none;
+}
+
+.pestanas a {
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+/* En pantallas táctiles los controles miden al menos 44 px. */
+@media (pointer: coarse) {
+  .boton,
+  .campo input,
+  .campo select,
+  .pestanas a {
+    min-height: 2.75rem;
+  }
+
+  .pestanas a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 40rem) {
+  .tarjeta {
+    padding: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

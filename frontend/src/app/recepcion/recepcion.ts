@@ -35,9 +35,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       font-weight: 500;
       text-decoration: none;
     }
-    .pestanas {
-      flex-wrap: wrap;
-    }
     .pestanas a.activa {
       border-color: var(--terracota);
       color: var(--texto);
