@@ -44,6 +44,8 @@ nav {
 }
 
 nav a {
+  flex: none;
+  white-space: nowrap;
   padding: 0.45rem 0.85rem;
   border-radius: 999px;
   color: var(--texto-suave);
@@ -84,4 +86,66 @@ main {
 
 .versiones {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Celular: marca y sesión en la primera fila; el menú ocupa la segunda fila
+   completa y se desplaza de lado si no cabe. */
+@media (max-width: 48rem) {
+  .encabezado {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem 1rem;
+    padding-block: 0.75rem 0.5rem;
+  }
+
+  .marca h1 {
+    font-size: 1.3rem;
+  }
+
+  .marca-ola {
+    font-size: 1.5rem;
+  }
+
+  nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * clamp(1rem, 4vw, 3rem));
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .usuario {
+    gap: 0.5rem;
+  }
+
+  /* El nombre ya no cabe junto a la marca; se conserva para lectores de pantalla. */
+  .saludo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  main {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .pie {
+    flex-direction: column;
+    font-size: 0.8rem;
+  }
 }
