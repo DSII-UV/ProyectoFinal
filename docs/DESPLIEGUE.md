@@ -25,6 +25,8 @@ Al hacer merge de `cd.yml`, el job `publicar` sube las dos imágenes a GHCR. El 
 En la organización → **Packages** → cada paquete → **Package settings** → **Change visibility → Public**, para que Render pueda descargarlas sin credenciales.
 
 ### 3. Render: servicio de la API
+> El nombre del servicio define la URL (`https://<nombre>.onrender.com`) y es único en todo Render: `hotel-bahia-api` ya lo usa otra persona, así que se elige uno propio (p. ej. `hotel-bahia-api-dsii`).
+
 New → Web Service → **Existing image** → `ghcr.io/dsii-uv/hotel-bahia-api:sha-xxxxxxx` (la etiqueta del paso 2).
 
 - Plan: Free · Health check path: `/health`
@@ -52,7 +54,7 @@ New → Web Service → Existing image → `ghcr.io/dsii-uv/hotel-bahia-web:sha-
 | Variable | `API_URL` | `https://<api>.onrender.com` |
 | Variable | `WEB_URL` | `https://<web>.onrender.com` |
 
-Luego: Actions → CD → **Run workflow** para el primer despliegue completo.
+Luego: Actions → CD → **Run workflow** para el primer despliegue completo. Ese run recompila el frontend con `API_URL` (la imagen del paso 2 apuntaba a `localhost` porque la variable aún no existía).
 
 ## Smoke test
 `scripts/smoke-test.sh <API_URL> <commit> [WEB_URL]`:
