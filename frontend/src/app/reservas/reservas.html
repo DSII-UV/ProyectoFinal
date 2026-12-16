@@ -1,0 +1,145 @@
+<p class="etiqueta">RF-03</p>
+<h2>Reservas</h2>
+
+<form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="reservar()" novalidate>
+  <h3>Nueva reserva</h3>
+  <div class="campos">
+    <div class="campo">
+      <label for="reserva-tipo">Tipo de habitación</label>
+      <select id="reserva-tipo" formControlName="tipoId">
+        <option [ngValue]="null" disabled>Elige un tipo</option>
+        @for (tipo of tipos(); track tipo.id) {
+          <option [ngValue]="tipo.id">
+            {{ tipo.nombre }} · hasta {{ tipo.capacidad }} ·
+            {{ tipo.tarifa | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}/noche
+          </option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="reserva-llegada">Llegada</label>
+      <input id="reserva-llegada" type="date" formControlName="llegada" [min]="hoy" />
+    </div>
+    <div class="campo">
+      <label for="reserva-salida">Salida</label>
+      <input
+        id="reserva-salida"
+        type="date"
+        formControlName="salida"
+        [min]="form.controls.llegada.value || hoy"
+      />
+    </div>
+    <div class="campo">
+      <label for="reserva-huespedes">Huéspedes</label>
+      <input id="reserva-huespedes" type="number" min="1" formControlName="huespedes" />
+    </div>
+    @if (esPersonal()) {
+      <div class="campo">
+        <label for="reserva-nombre">Nombre del huésped</label>
+        <input id="reserva-nombre" type="text" formControlName="nombreHuesped" />
+      </div>
+      <div class="campo">
+        <label for="reserva-email">Correo del huésped</label>
+        <input id="reserva-email" type="email" formControlName="emailHuesped" />
+      </div>
+    }
+  </div>
+
+  @if (form.touched && form.errors; as e) {
+    <p class="alerta" role="alert">
+      @if (e['fechasIncompletas']) {
+        Indica la fecha de llegada y la de salida.
+      }
+      @if (e['llegadaPasada']) {
+        La llegada no puede ser en el pasado.
+      }
+      @if (e['salidaAntes']) {
+        La salida debe ser después de la llegada.
+      }
+    </p>
+  }
+  @if (form.touched && form.controls.tipoId.invalid) {
+    <p class="alerta" role="alert">Elige el tipo de habitación.</p>
+  }
+
+  <div class="acciones">
+    <button type="submit" class="boton" [disabled]="enviando()">
+      {{ enviando() ? 'Reservando…' : 'Reservar' }}
+    </button>
+    <span class="nota"
+      >Temporada alta: +20 % por noche. Cancelación sin cargo hasta 48 h antes.</span
+    >
+  </div>
+</form>
+
+@if (creada(); as r) {
+  <p class="exito tarjeta" role="status" data-testid="creada">
+    Reserva <strong>{{ r.codigo }}</strong> creada: habitación {{ r.habitacion.numero }} ({{
+      r.habitacion.tipo
+    }}), {{ r.noches }} noche(s), total {{ r.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}.
+  </p>
+}
+
+@if (error(); as mensaje) {
+  <p class="alerta" role="alert" data-testid="error">{{ mensaje }}</p>
+}
+
+<h3>{{ esPersonal() ? 'Todas las reservas' : 'Mis reservas' }}</h3>
+@if (lista(); as reservas) {
+  @if (reservas.length === 0) {
+    <p class="vacio">Todavía no hay reservas.</p>
+  } @else {
+    <div class="tarjeta contenedor-tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            @if (esPersonal()) {
+              <th>Huésped</th>
+            }
+            <th>Habitación</th>
+            <th>Fechas</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of reservas; track r.id) {
+            <tr>
+              <td>
+                <strong>{{ r.codigo }}</strong>
+              </td>
+              @if (esPersonal()) {
+                <td>{{ r.huesped.nombre }}</td>
+              }
+              <td>{{ r.habitacion.numero }} · {{ r.habitacion.tipo }}</td>
+              <td>{{ r.llegada }} → {{ r.salida }} ({{ r.noches }})</td>
+              <td>
+                {{ r.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                @if (r.cargoCancelacion > 0) {
+                  <small
+                    >cargo
+                    {{ r.cargoCancelacion | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</small
+                  >
+                }
+              </td>
+              <td>
+                <span class="chip" [attr.data-estado]="r.estado">{{ estados[r.estado] }}</span>
+              </td>
+              <td>
+                @if (cancelable(r)) {
+                  <button type="button" class="boton boton-secundario" (click)="cancelar(r)">
+                    Cancelar
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="vacio" aria-live="polite">Cargando…</p>
+}

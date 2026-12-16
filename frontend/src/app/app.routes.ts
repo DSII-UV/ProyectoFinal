@@ -22,11 +22,10 @@ export const routes: Routes = [
     path: 'reservas',
     title: 'Reservas · Hotel Bahía',
     canActivate: [rolGuard()],
-    data: { titulo: 'Reservas', rf: 'RF-03' },
-    loadComponent: () => import('./shared/en-construccion').then((m) => m.EnConstruccion),
+    loadComponent: () => import('./reservas/reservas').then((m) => m.Reservas),
   },
   {
-    // RF-02 Calendario y disponibilidad (Persona 3). RF-06 agregará más hijas.
+    // RF-02 Calendario y disponibilidad (Persona 3). RF-06 agrega estadías.
     path: 'recepcion',
     title: 'Recepción · Hotel Bahía',
     canActivate: [rolGuard('RECEPCIONISTA', 'ADMINISTRADOR')],
@@ -44,6 +43,12 @@ export const routes: Routes = [
         title: 'Habitaciones libres · Recepción · Hotel Bahía',
         loadComponent: () =>
           import('./recepcion/habitaciones-libres').then((m) => m.HabitacionesLibres),
+      },
+      {
+        // RF-06 Recepción: check-in, check-out, cambio de habitación y cuenta en PDF
+        path: 'estadias',
+        title: 'Check-in y check-out · Recepción · Hotel Bahía',
+        loadComponent: () => import('./recepcion/estadias').then((m) => m.Estadias),
       },
     ],
   },

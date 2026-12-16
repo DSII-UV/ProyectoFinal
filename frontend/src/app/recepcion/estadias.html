@@ -1,0 +1,114 @@
+<h2>Check-in y check-out</h2>
+
+<div class="tarjeta filtros">
+  <div class="campo">
+    <label for="estadias-estado">Estado</label>
+    <select id="estadias-estado" [(ngModel)]="filtro" (ngModelChange)="cargar()">
+      <option [ngValue]="null">Activas (pendientes, confirmadas, en curso)</option>
+      @for (e of estados; track e) {
+        <option [ngValue]="e">{{ nombres[e] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (aviso(); as texto) {
+  <p class="chip aviso" role="status" data-testid="aviso">{{ texto }}</p>
+}
+@if (error(); as texto) {
+  <p class="alerta" role="alert" data-testid="error">{{ texto }}</p>
+}
+
+@if (cuenta(); as c) {
+  <section class="tarjeta cuenta" data-testid="cuenta">
+    <h3>Cuenta {{ c.reserva.codigo }}</h3>
+    <p>Hospedaje: {{ c.hospedaje | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+    @for (x of c.consumos; track $index) {
+      <p>
+        {{ x.cantidad }} × {{ x.producto }}:
+        {{ x.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+      </p>
+    }
+    <p>
+      <strong>Total: {{ c.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+    </p>
+    <button type="button" class="boton" (click)="descargar(c.reserva.codigo)">Descargar PDF</button>
+  </section>
+}
+
+@if (lista(); as reservas) {
+  @if (reservas.length === 0) {
+    <p class="vacio">No hay reservas en este estado.</p>
+  } @else {
+    <div class="tarjeta contenedor-tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Huésped</th>
+            <th>Habitación</th>
+            <th>Fechas</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of reservas; track r.id) {
+            <tr>
+              <td>
+                <strong>{{ r.codigo }}</strong>
+              </td>
+              <td>{{ r.huesped.nombre }} ({{ r.huespedes }})</td>
+              <td>{{ r.habitacion.numero }} · {{ r.habitacion.tipo }}</td>
+              <td>{{ r.llegada }} → {{ r.salida }}</td>
+              <td>
+                <span class="chip">{{ nombres[r.estado] }}</span>
+              </td>
+              <td class="acciones">
+                @if (r.estado === 'PENDIENTE') {
+                  <button type="button" class="boton boton-secundario" (click)="confirmar(r)">
+                    Confirmar
+                  </button>
+                }
+                @if (r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA') {
+                  <button type="button" class="boton" (click)="checkIn(r)">Check-in</button>
+                }
+                @if (r.estado === 'EN_CURSO') {
+                  <button type="button" class="boton" (click)="checkOut(r)">Check-out</button>
+                }
+                @if (
+                  r.estado === 'PENDIENTE' || r.estado === 'CONFIRMADA' || r.estado === 'EN_CURSO'
+                ) {
+                  <button type="button" class="boton boton-secundario" (click)="abrirCambio(r)">
+                    Cambiar habitación
+                  </button>
+                }
+                <button type="button" class="boton boton-secundario" (click)="descargar(r.codigo)">
+                  Cuenta PDF
+                </button>
+                @if (cambiando() === r.codigo) {
+                  <span class="cambio">
+                    <select
+                      [(ngModel)]="destino"
+                      [attr.aria-label]="'Nueva habitación para ' + r.codigo"
+                    >
+                      <option [ngValue]="null" disabled>Nueva habitación</option>
+                      @for (h of opciones(r); track h.id) {
+                        <option [ngValue]="h.id">{{ h.number }} · {{ h.type_name }}</option>
+                      }
+                    </select>
+                    <button type="button" class="boton" [disabled]="!destino" (click)="cambiar(r)">
+                      Mover
+                    </button>
+                  </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+} @else {
+  <p class="estado" aria-live="polite">Cargando…</p>
+}
